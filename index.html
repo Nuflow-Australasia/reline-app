@@ -3,7 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#060914">
+<meta name="theme-color" content="#060914" id="themeColor">
+<script>
+/* Light / dark: set before the first paint so the app never flashes the wrong theme.
+   The choice (More → Appearance) is saved on the phone as nf_theme: dark | light | auto. */
+(function(){
+  var p = 'dark';
+  try { p = localStorage.getItem('nf_theme') || 'dark'; } catch (e) {}
+  var light = p === 'light' || (p === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+  document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+})();
+</script>
 <title>Nuflow Reline App</title>
 <meta name="description" content="Nuflow Reline App — field tools, documents and community.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -47,6 +57,13 @@
   --text-hi:   #F4F6F8;
   --text-mid:  rgba(236,237,237,.72);
   --text-low:  rgba(236,237,237,.45);
+
+  /* Theme-dependent extras (the light theme at the end of this sheet overrides these) */
+  --accent:      var(--blueliner);          /* links and active states on the page canvas */
+  --frame-bg:    #0b1024;                   /* behind embeds and loading skeletons */
+  --card-shadow: 0 14px 34px rgba(0,0,0,.35);
+  --shim-a:      rgba(255,255,255,.05);
+  --shim-b:      rgba(255,255,255,.13);
 
   /* Type */
   --display: 'Montserrat', -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -289,7 +306,7 @@ header.can-back .hdr-brand{display:none}
 .feed-card{
   border-radius:var(--r-lg);overflow:hidden;
   background:var(--surface-1);border:1px solid var(--stroke);
-  box-shadow:0 14px 34px rgba(0,0,0,.35);
+  box-shadow:var(--card-shadow);
 }
 .feed-head{
   display:flex;align-items:center;gap:9px;padding:13px 14px;
@@ -307,7 +324,7 @@ header.can-back .hdr-brand{display:none}
 .icon-btn:active{transform:scale(.9)}
 .icon-btn.spin svg{animation:rot .8s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
-.feed-body{position:relative;height:440px;background:#0b1024}
+.feed-body{position:relative;height:440px;background:var(--frame-bg)}
 .feed-body iframe{width:100%;height:100%;border:0;display:block;opacity:0;transition:opacity .45s ease}
 .feed-body iframe.ready{opacity:1}
 
@@ -315,7 +332,7 @@ header.can-back .hdr-brand{display:none}
 .posts-card{
   border-radius:var(--r-lg);overflow:hidden;
   background:var(--surface-1);border:1px solid var(--stroke);
-  box-shadow:0 14px 34px rgba(0,0,0,.35);
+  box-shadow:var(--card-shadow);
 }
 .posts-head{
   display:flex;align-items:center;gap:9px;padding:13px 14px;
@@ -326,7 +343,7 @@ header.can-back .hdr-brand{display:none}
 .posts-head b{font-family:var(--display);font-weight:800;font-size:13.5px}
 .hint-link{
   border:0;background:none;cursor:pointer;
-  color:var(--blueliner);font-family:var(--body);
+  color:var(--accent);font-family:var(--body);
   font-size:11.5px;font-weight:700;letter-spacing:.03em;
   padding:8px 2px;
 }
@@ -343,6 +360,12 @@ header.can-back .hdr-brand{display:none}
   display:flex;align-items:center;justify-content:center;
   font-family:var(--display);font-weight:800;font-size:11.5px;color:#06121c;
 }
+.post-av.on-dark{color:#fff}
+.post-av.date{flex-direction:column;gap:2px;line-height:1}
+.post-av.date b{font-size:14px;font-weight:900;letter-spacing:-.3px}
+.post-av.date small{font-size:8px;font-weight:800;letter-spacing:.08em}
+.post-row.none{cursor:default}
+.post-row.none:active{background:none;transform:none}
 .post-body{min-width:0;flex:1}
 .post-title{
   font-size:13px;font-weight:600;letter-spacing:-.05px;
@@ -362,14 +385,14 @@ header.can-back .hdr-brand{display:none}
    ============================================================ */
 .skel{
   position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;gap:14px;
-  background:#0b1024;transition:opacity .4s ease;
+  background:var(--frame-bg);transition:opacity .4s ease;
 }
 .skel.hide{opacity:0;pointer-events:none}
 .skel .row{display:flex;gap:12px;align-items:center}
 .skel .av{width:38px;height:38px;border-radius:50%;flex:none}
 .skel .ln{height:12px;border-radius:6px}
 .shimmer{
-  background:linear-gradient(100deg, rgba(255,255,255,.05) 30%, rgba(255,255,255,.13) 50%, rgba(255,255,255,.05) 70%);
+  background:linear-gradient(100deg, var(--shim-a) 30%, var(--shim-b) 50%, var(--shim-a) 70%);
   background-size:200% 100%;animation:shim 1.4s linear infinite;
 }
 @keyframes shim{to{background-position:-200% 0}}
@@ -401,14 +424,32 @@ header.can-back .hdr-brand{display:none}
   flex:none;width:42px;height:42px;border-radius:12px;
   display:flex;align-items:center;justify-content:center;color:#06121c;
 }
-.row-item b{display:block;font-size:14px;font-weight:700;letter-spacing:-.1px}
+/* Icons are dark on the bright brand colours, white on the darker ones (navy, pine, HTAR) */
+.row-tile.on-dark,.tool .tile.on-dark{color:#fff}
+.row-item > div:nth-child(2){min-width:0}
+.row-item b{display:block;font-size:14px;font-weight:700;letter-spacing:-.1px;overflow-wrap:anywhere}
 .row-item small{display:block;font-size:11.5px;color:var(--text-mid);margin-top:2px}
 .chev{margin-left:auto;color:var(--text-low);flex:none}
 
-/* Sub-list (Marketing accordion) */
-.sub{overflow:hidden;max-height:0;transition:max-height .35s var(--sheet-ease)}
-.sub.open{max-height:200px}
-.sub .row-item{margin:8px 0 0 24px}
+/* Big button (Community → open the full feed) */
+.cta{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:14px;border:0;border-radius:var(--r-md);cursor:pointer;
+  font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.01em;
+  color:#06121c;background:var(--blueliner);
+  box-shadow:0 10px 24px rgba(77,200,237,.28);transition:transform .15s ease;
+}
+.cta:active{transform:scale(.98)}
+
+/* Appearance (dark / light / auto) on the More tab */
+.appear{margin-top:12px;padding:14px;border-radius:var(--r-md);background:var(--surface-1);border:1px solid var(--stroke)}
+.appear-head{display:flex;align-items:center;gap:13px}
+.appear-head b{display:block;font-size:14px;font-weight:700;letter-spacing:-.1px}
+.appear-head small{display:block;font-size:11.5px;color:var(--text-mid);margin-top:2px}
+.appear .row-tile{background:var(--surface-2);color:var(--text-hi);border:1px solid var(--stroke)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;padding:4px;border-radius:14px;background:var(--surface-2);border:1px solid var(--stroke)}
+.seg button{font-family:var(--display);font-weight:700;font-size:12.5px;color:var(--text-mid);background:transparent;border:0;border-radius:10px;padding:10px 4px;cursor:pointer;transition:background .2s,color .2s}
+.seg button.on{background:var(--blueliner);color:#06121c;box-shadow:0 4px 12px rgba(77,200,237,.3)}
 
 /* ============================================================
    TOOLS GRID
@@ -445,7 +486,7 @@ header.can-back .hdr-brand{display:none}
 /* ============================================================
    COMMUNITY (full-height embed)
    ============================================================ */
-.embed-full{position:relative;flex:1;min-height:0;background:#0b1024}
+.embed-full{position:relative;flex:1;min-height:0;background:var(--frame-bg)}
 .embed-full iframe{width:100%;height:100%;border:0;opacity:0;transition:opacity .45s ease}
 .embed-full iframe.ready{opacity:1}
 
@@ -479,7 +520,7 @@ header.can-back .hdr-brand{display:none}
   text-decoration:none;transition:transform .15s ease, color .2s;
 }
 .soc:active{transform:scale(.9)}
-.soc:hover{color:var(--blueliner)}
+.soc:hover{color:var(--accent)}
 
 /* ============================================================
    VIEWER SHEET (in-app browser)
@@ -501,7 +542,7 @@ header.can-back .hdr-brand{display:none}
 .v-dot{width:9px;height:9px;border-radius:50%;flex:none}
 .v-title{font-family:var(--display);font-weight:800;font-size:14.5px;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v-sub{font-size:10.5px;color:var(--text-low);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.v-body{position:relative;flex:1;min-height:0;background:#0b1024}
+.v-body{position:relative;flex:1;min-height:0;background:var(--frame-bg)}
 .v-body iframe{width:100%;height:100%;border:0;opacity:0;transition:opacity .45s ease}
 .v-body iframe.ready{opacity:1}
 .v-progress{
@@ -531,7 +572,7 @@ nav{
 }
 .tab svg{transition:transform .3s var(--spring)}
 .tab span{font-size:10px;font-weight:700;letter-spacing:.03em;font-family:var(--display)}
-.tab.active{color:var(--blueliner)}
+.tab.active{color:var(--accent)}
 .tab.active svg{transform:translateY(-2px) scale(1.12);filter:drop-shadow(0 0 7px rgba(77,200,237,.6))}
 .tab .ind{
   position:absolute;top:0;left:50%;transform:translateX(-50%) scaleX(0);
@@ -554,7 +595,7 @@ nav{
   display:inline-block;padding:4px 10px;border-radius:999px;
   border:1px solid var(--stroke);background:var(--surface-1);
   font-family:var(--display);font-weight:700;font-size:9.5px;letter-spacing:.22em;
-  color:var(--blueliner);
+  color:var(--accent);
 }
 @media (prefers-reduced-motion: reduce){
   *{animation:none!important;transition:none!important}
@@ -627,6 +668,66 @@ nav{
 .acct small{display:block;font-size:11.5px;color:var(--text-mid);margin-top:2px;word-break:break-all}
 .acct-out{margin-left:auto;flex:none;font-family:var(--display);font-weight:700;font-size:12px;color:var(--text-hi);background:var(--surface-2);border:1px solid var(--stroke-2);border-radius:20px;padding:8px 13px;cursor:pointer}
 .acct-out:active{transform:scale(.96)}
+
+/* ============================================================
+   LIGHT THEME — More → Appearance sets <html data-theme="light">
+   The splash, sign-in, header, hero cards and the viewer's title bar stay navy
+   in both themes: the logo has white lettering, and phones draw their status
+   bar text in white over the top of the app.
+   ============================================================ */
+:root[data-theme="light"]{
+  --surface-1:   #FFFFFF;
+  --surface-2:   rgba(10,17,58,.06);
+  --stroke:      rgba(10,17,58,.10);
+  --stroke-2:    rgba(10,17,58,.18);
+  --text-hi:     #0A113A;
+  --text-mid:    rgba(10,17,58,.72);
+  --text-low:    rgba(10,17,58,.58);
+  --accent:      #0A769D;
+  --frame-bg:    #EEF1F6;
+  --card-shadow: 0 8px 22px rgba(10,17,58,.08);
+  --shim-a:      rgba(10,17,58,.05);
+  --shim-b:      rgba(10,17,58,.11);
+}
+/* Navy areas keep the dark-theme text and surface colours */
+:root[data-theme="light"] #splash,
+:root[data-theme="light"] #signin,
+:root[data-theme="light"] header,
+:root[data-theme="light"] .hero,
+:root[data-theme="light"] .page-intro,
+:root[data-theme="light"] .v-head{
+  --surface-1: rgba(255,255,255,.045);
+  --surface-2: rgba(255,255,255,.08);
+  --stroke:    rgba(255,255,255,.09);
+  --stroke-2:  rgba(255,255,255,.16);
+  --text-hi:   #F4F6F8;
+  --text-mid:  rgba(236,237,237,.72);
+  --text-low:  rgba(236,237,237,.45);
+  --accent:    var(--blueliner);
+  color:var(--text-hi);
+}
+:root[data-theme="light"] body{background:#DCE2EC}
+:root[data-theme="light"] #phone{
+  background:
+    radial-gradient(120% 60% at 85% -10%, rgba(77,200,237,.12), transparent 55%),
+    radial-gradient(110% 55% at 0% 110%, rgba(88,163,69,.08), transparent 55%),
+    #EEF1F6;
+}
+:root[data-theme="light"] header{background:linear-gradient(180deg,#0A113A,#131C52);border-bottom-color:transparent}
+:root[data-theme="light"] .v-head{background:#0A113A}
+:root[data-theme="light"] .page-intro{background:linear-gradient(150deg,#252D65,#0A113A)}
+:root[data-theme="light"] .hero{box-shadow:0 14px 30px rgba(10,17,58,.20)}
+:root[data-theme="light"] nav{background:linear-gradient(0deg, rgba(255,255,255,.97), rgba(255,255,255,.86))}
+:root[data-theme="light"] .tab.active svg{filter:none}
+:root[data-theme="light"] .tool::before{box-shadow:none}
+:root[data-theme="light"] .posts-head{background:rgba(10,17,58,.02)}
+:root[data-theme="light"] .row-item,
+:root[data-theme="light"] .qcard,
+:root[data-theme="light"] .tool,
+:root[data-theme="light"] .contact-card,
+:root[data-theme="light"] .acct,
+:root[data-theme="light"] .appear,
+:root[data-theme="light"] .soc{box-shadow:0 1px 3px rgba(10,17,58,.06)}
 </style>
 </head>
 <body>
@@ -784,8 +885,37 @@ nav{
       </div>
     </section>
 
-    <!-- ── COMMUNITY ── -->
+    <!-- ── COMMUNITY (overview built from posts.json) ── -->
     <section class="page" id="page-community">
+      <div class="page-scroll">
+        <div class="stagger">
+          <div class="page-intro" style="--i:0">
+            <h1>Community</h1>
+            <p>The latest from head office and the Nuflow network.</p>
+          </div>
+          <div style="--i:1">
+            <button class="cta" id="hubOpen" type="button">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Open the full feed
+            </button>
+          </div>
+
+          <div class="sect" style="--i:2"><h2>Head office updates</h2><button class="hint-link" data-hub="https://community.nuflow.net/c/updates?iframe=true">View all →</button></div>
+          <div class="posts-card" style="--i:3"><div id="commUpdates" class="post-list"></div></div>
+
+          <div class="sect" style="--i:4"><h2>Community feed</h2><button class="hint-link" data-hub="https://community.nuflow.net/c/community-feed?iframe=true">View all →</button></div>
+          <div class="posts-card" style="--i:5"><div id="commFeed" class="post-list"></div></div>
+
+          <div class="sect" style="--i:6"><h2>Upcoming events</h2><button class="hint-link" data-hub="https://community.nuflow.net/c/events?iframe=true">View all →</button></div>
+          <div class="posts-card" style="--i:7"><div id="commEvents" class="post-list"></div></div>
+
+          <div class="foot-note" style="--i:8" id="commStamp">Posts and events open in the Community Hub</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── COMMUNITY HUB (community.nuflow.net embedded; pushed from Community or Home) ── -->
+    <section class="page" id="page-hub">
       <div class="embed-full" id="commBody">
         <iframe id="commFrame" title="Nuflow community" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         <div class="skel" id="commSkel">
@@ -797,7 +927,7 @@ nav{
           <div class="ln shimmer" style="width:86%"></div>
           <div class="skel-note" id="commNote">
             Taking a while on this connection…
-            <br><button data-ext="https://community.nuflow.net/c/community-feed">Open in browser ↗</button>
+            <br><button id="commExt">Open in browser ↗</button>
           </div>
         </div>
       </div>
@@ -812,14 +942,40 @@ nav{
             <p>Shop, learning, marketing and support — the rest of the Nuflow ecosystem.</p>
           </div>
           <div class="rows" style="--i:1" id="moreRows"></div>
-          <div class="acct" id="acctCard" style="--i:2;display:none">
+          <div class="appear" style="--i:2">
+            <div class="appear-head">
+              <div class="row-tile">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 7.5a4.5 4.5 0 0 1 0 9z" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <div><b>Appearance</b><small>Auto matches your phone's setting</small></div>
+            </div>
+            <div class="seg" id="themeSeg" role="group" aria-label="Appearance">
+              <button type="button" data-theme-opt="dark">Dark</button>
+              <button type="button" data-theme-opt="light">Light</button>
+              <button type="button" data-theme-opt="auto">Auto</button>
+            </div>
+          </div>
+          <div class="acct" id="acctCard" style="--i:3;display:none">
             <div class="acct-av" id="acctAv">?</div>
             <div><b id="acctName">Signed in</b><small id="acctEmail"></small></div>
             <button class="acct-out" id="acctOut" type="button">Sign out</button>
           </div>
-          <div class="foot-note" style="--i:2">
+          <div class="foot-note" style="--i:4">
             <span class="proto-badge">NUFLOW RELINE APP v1.0</span>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MARKETING (pushed from More; same folder browser as Docs) ── -->
+    <section class="page" id="page-marketing">
+      <div class="page-scroll">
+        <div class="stagger">
+          <div class="page-intro" style="--i:0">
+            <h1 id="mktTitle">Marketing</h1>
+            <p id="mktSub"></p>
+          </div>
+          <div class="rows" id="mktRows" style="--i:1"></div>
         </div>
       </div>
     </section>
@@ -1122,19 +1278,68 @@ const MORE = [
   {t:'Learn', d:'Coming soon', c:'var(--nugreen)', soon:true, // remove soon:true to switch Learn on
    u:'https://community.nuflow.net/courses?iframe=true', key:'courses',
    i:'<path d="M22 9 12 4 2 9l10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/>'},
-  {t:'Marketing', d:'Assets & brochures', c:'var(--pressureline)', sub:'marketing',
+  {t:'Marketing', d:'Brochures, banners & brand assets', c:'var(--pressureline)', page:'marketing',
    i:'<path d="M3 11v3l14 5V6z"/><path d="M17 8.5a9 9 0 0 1 4 3.5 9 9 0 0 1-4 3.5"/><path d="M7 14.5v3a2 2 0 0 0 4 .6"/>'},
   {t:'Contact us', d:'Head office & support lines', c:'var(--htar)', page:'contact',
    i:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.6a2 2 0 0 1 1.7 2z"/>'},
 ];
 
-const MKT = [
-  {t:'Marketing assets', d:'Logos, imagery & templates', c:'var(--pressureline)',
-   u:'https://community.nuflow.net/marketing-assets?iframe=true',
-   i:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/>'},
-  {t:'Brochures', d:'Printable product brochures', c:'var(--nucoat)',
-   u:'https://shop.nuflow.net/documents/category/10',
-   i:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'},
+// More → Marketing: mirrors the shared Google Drive "Marketing" folder (it sits beside the
+// Docs folders in "1. SHOP RESOURCES"). Same shape as DOC_TREE, plus two extras:
+// x = the small label under a file (large PDFs show their size), u = a link instead of a file.
+const MKT_TREE = [
+  {t:"Booklets", d:"Trenchless capability booklets", k:[
+    {t:"Trenchless - Facility Management", id:'1jJ7z1Y5Yn8VOdjoAV1tNOtVJJqIa1Ub1', x:'PDF · 78 MB'},
+    {t:"Trenchless - Infrastructure", id:'1Bhih74QHS3oTikuVSHpjLKcNOe412neW', x:'PDF · 83 MB'},
+    {t:"Trenchless - Mining & Industrial (draft)", id:'1y1pgvG0g0kmHol8cvcqSY8jXZ9F9J4j5', x:'PDF · 80 MB'},
+    {t:"Trenchless - Residential & Strata", id:'1Sk5OUg75IdHHK7FyyXcLATY_5P9W-Hq7', x:'PDF · 21 MB'}
+  ]},
+  {t:"Branding Guidelines", d:"Brand guide & messaging", k:[
+    {t:"Brand Messaging & Key Promotions", id:'1uhJzuDxKy1_9uA4gz6-ezlhy4kXX1suU', x:'PDF · 53 MB'},
+    {t:"Nuflow Branding Guidelines", id:'1XIhvkiOZhAR2O_u3BjNRiXWvklyf1N1Z', x:'PDF · 23 MB'},
+    {t:"Social Media Strategy Plan, Dec 2025 - May 2026", id:'1cfZ68Dq01b1RvVvBUhDQVVyYvmldBKjn', x:'PDF · 34 MB'}
+  ]},
+  {t:"Brochures", d:"Product & regional brochures", k:[
+    {t:"Australia", k:[
+      {t:"AU - Commercial Brochure", id:'1GLYb24gEZBD8ALD6-ALzNiw7Nu6ZYnDz'},
+      {t:"AU - Plumber Marketing", id:'1WCiZZRPx1qqhb1HSoW2RuK_tN1PsvsvP'},
+      {t:"AU - Residential Brochure", id:'1sRHZtWwCjS1YSs-7SEM-kS1YHK_93X8B'}
+    ]},
+    {t:"International", k:[
+      {t:"INT - Commercial Brochure", id:'1KOkYj61RJJ3HUvEdyR-3UZS6zzVJf3gx'},
+      {t:"INT - Plumber Marketing", id:'1Id2isYDQlnr60-1fTEGeiYaLEXDpizt5'},
+      {t:"INT - Residential Brochure", id:'1pGbfK4p94XNwiPNmJ_Rwy6XafNJLPTq4'}
+    ]},
+    {t:"New Zealand", k:[
+      {t:"NZ - Commercial Brochure", id:'1xBQYX8_g9OPCcUepJe37EK-5WjaO6jGg'},
+      {t:"NZ - Plumber Marketing", id:'1gNW_6MXpXIeeGncrvBG2hg-gNawRs-Kx'},
+      {t:"NZ - Residential Brochure", id:'1Elb33HQm2hPKoxnO-RGuBHEv-0btsP7Y'}
+    ]},
+    {t:"Blueline A4", id:'1hsnBMhEjrSM7wEMJYD870klGEAgIqEwf'},
+    {t:"Blueline Applications", id:'1RNn_Rl9jPOPCaaTc5VObMpsLWHvSE2VA'},
+    {t:"Blueline Repair Process", id:'1IYRD60eL4XNkPOmG0J7CoaggoAl5jJlX'},
+    {t:"Greenline A4", id:'12TU1VT-BWazAAKBXkWytX_Y7Rv3QCH8A'},
+    {t:"Impreg Brochure", id:'10bpdfVRPNN7MlSrYNgFNgzlzbu4iZJld'},
+    {t:"Manhole Rehabilitation Brochure", id:'12ouenYm4mnJJ-GQA6TIxEGLaQj2Ag4uj'},
+    {t:"Nucoat Brochure", id:'1uj-axQQjXSAupiNyB5myRNyJ-Lr0bLrX'},
+    {t:"Nucure A4", id:'1jN71rVVVBKj09QsihW1XraEbzVuRq3fE'},
+    {t:"Nuflow Commercial & Residential Brochure", id:'1lxJWiI86GOnu5W_u1yhTacindzrdw6--'},
+    {t:"Nuflow Junction Repair Process", id:'1VCsKosiNlozzmVDLPKqbRgP_htsYHGiB'},
+    {t:"Redline Brochure A4", id:'1fu1qMF_16CCn9lujrA_EW-AXtNVRkbBM'},
+    {t:"Sumoline Brochure", id:'1UOAaYqRQ5pBEa6SxiIcjiqCrsmxySy3A'}
+  ]},
+  {t:"Promotional Material", d:"Print-ready promotional items", k:[
+    {t:"Magnet", id:'1Qj4lgGKetZ-FdRWPSzpyq4PH6wOJQYEj'}
+  ]},
+  {t:"Pull Up Banners", d:"Print-ready banner artwork", k:[
+    {t:"Blueline Pull Up Banner 2000x850", id:'1kGAR_0Nj7xRi5ziFcIPBLxIUeiy0f722'},
+    {t:"Greenline Pull Up Banner 2000x850", id:'10Z3tdWKZPPna10CLelykYId3xTFhOBv6'},
+    {t:"Impreg Pull Up Banner 2000x850", id:'1Xq090GyED_PkFx9ARvPPmsXuzANojcZd'},
+    {t:"Nucoat Pull Up Banner 2000x850", id:'1VXJ8V9JPGprg-IWtYqExuUViqhkZgSRM'},
+    {t:"Redline Pull Up Banner 2000x850", id:'1EYgaHQEJfHKjjKCy4JLryL_dlOyDgHk7'},
+    {t:"Sumoline Pull Up Banner 2000x850", id:'1DLMm0g3DoEnJNQf9j3eMc97HpImPTr9q'}
+  ]},
+  {t:"Logos, imagery & templates", x:'On the Community Hub', u:'https://community.nuflow.net/marketing-assets?iframe=true'}
 ];
 
 // Contact us: the team, listed after the Head office card. p = phone as dialled.
@@ -1163,6 +1368,10 @@ const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch(e)
 const svg = p => `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const chev = `<span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>`;
 const openExternal = url => window.open(url, '_blank', 'noopener');
+const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+// Tile icons are dark on the bright brand colours and white on the darker ones
+const DARK_TILES = ['var(--nublue)', 'var(--nupine)', 'var(--htar)'];
+const onDark = c => DARK_TILES.includes(c) ? ' on-dark' : '';
 
 /* ============================================================
    SPLASH
@@ -1191,14 +1400,13 @@ setTimeout(launch, reduceMotion ? 1200 : 3400);
   const word = h < 12 ? "G'day" : h < 17 ? "Afternoon" : "Evening";
   $('#greeting').textContent = word + ", legend.";
   const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
-  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-  $('#dateLine').textContent = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]} · ON THE TOOLS`;
+  $('#dateLine').textContent = `${days[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]} · ON THE TOOLS`;
 })();
 
 /* ============================================================
    NAVIGATION
    ============================================================ */
-const PAGE_TITLES = { home:'', tools:'Tools', docs:'Documents', community:'Community', more:'More', contact:'Contact us' };
+const PAGE_TITLES = { home:'', tools:'Tools', docs:'Documents', community:'Community', hub:'Community', more:'More', marketing:'Marketing', contact:'Contact us' };
 let currentPage = 'home';
 let backTarget = null;
 
@@ -1235,6 +1443,7 @@ function showPage(name, opts = {}) {
   hdr.classList.toggle('titled', name !== 'home');
   backTarget = opts.back || null;
   hdr.classList.toggle('can-back', !!backTarget);
+  if (BROWSERS[name]) BROWSERS[name].syncHeader();   // folder name and back arrow when inside a folder
 
   // Tabs
   const tabName = opts.tab || name;
@@ -1242,25 +1451,26 @@ function showPage(name, opts = {}) {
     t.classList.toggle('active', t.dataset.page === tabName));
 
   // Lazy loads + entrance
-  if (name === 'community') loadCommunity();
+  if (name === 'community') renderCommunity();
   if (name === 'home') activateHome();
   else restagger(name);
 }
 
+// Tabs and the Home quick-access cards. Docs always opens at its top-level folders.
+function goTab(name) {
+  if (name === 'docs') BROWSERS.docs.reset();
+  showPage(name);
+}
 document.querySelectorAll('.tab').forEach(t =>
-  t.addEventListener('click', () => {
-    // Community tab always returns to the feed (e.g. after opening a post from Home)
-    if (t.dataset.page === 'community') loadCommunity(COMM_URL);
-    // Docs tab always returns to the top-level folders
-    if (t.dataset.page === 'docs' && docPath.length) { docPath = []; renderDocs(); restagger('docs'); }
-    showPage(t.dataset.page);
-  }));
+  t.addEventListener('click', () => goTab(t.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(el =>
+  el.addEventListener('click', () => goTab(el.dataset.goto)));
+// Header back arrow: up one folder inside Docs or Marketing, otherwise back to the previous page
 $('#backBtn').addEventListener('click', () => {
-  if (currentPage === 'docs' && docPath.length) { buzz(); docPath.pop(); renderDocs(); restagger('docs'); return; }
+  const br = BROWSERS[currentPage];
+  if (br && br.path.length) { buzz(); br.up(); return; }
   backTarget && showPage(backTarget);
 });
-document.querySelectorAll('[data-goto]').forEach(el =>
-  el.addEventListener('click', () => showPage(el.dataset.goto)));
 
 /* ============================================================
    BUILD LISTS
@@ -1268,69 +1478,89 @@ document.querySelectorAll('[data-goto]').forEach(el =>
 // Tools grid
 $('#toolGrid').innerHTML = TOOLS.map((t,i) => `
   <div class="tool" style="--tc:${t.c};--i:${i}" data-idx="${i}">
-    <div class="tile">${svg(t.i)}</div>
+    <div class="tile${onDark(t.c)}">${svg(t.i)}</div>
     <b>${t.t}</b><small>${t.d}</small>
   </div>`).join('');
 document.querySelectorAll('.tool').forEach(el =>
   el.addEventListener('click', () => { const t = TOOLS[el.dataset.idx]; openViewer(t.t, t.u, t.c); }));
 
-// Docs: folder browser over DOC_TREE. docPath holds the open folders, top level first.
-// The header back arrow steps up one folder; tapping the Docs tab returns to the top.
+// Folder browsers: the Docs tab and More → Marketing share this. Each mirrors a Google Drive
+// folder (DOC_TREE / MKT_TREE). path holds the open folders, top level first. The header back
+// arrow steps up one folder.
 const ICON_FOLDER = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
 const ICON_FILE = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>';
+const ICON_LINK = '<path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/>';
 const DOCS_INTRO = 'Procedures, methodologies, safety and technical data sheets, forms and checklists.';
+const MKT_INTRO = 'Brochures, booklets, banner artwork and brand guidelines to view, share or print.';
 const htmlEsc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const countDocs = n => n.k ? n.k.reduce((s, c) => s + countDocs(c), 0) : 1;
-const docCount = n => { const x = countDocs(n); return x + (x === 1 ? ' document' : ' documents'); };
-let docPath = [];
+// Nuflow's own folders are listed first; everything else keeps its A–Z order.
+const nuflowRank = n => (n.k && /^nuflow/i.test(n.t)) ? 0 : 1;
+const nuflowFirst = items => [...items].sort((a, b) => nuflowRank(a) - nuflowRank(b));
 
-function renderDocs() {
-  const node = docPath[docPath.length - 1];
-  const items = node ? node.k : DOC_TREE;
-  const colour = docPath.length ? docPath[0].c : null;
-  $('#docTitle').textContent = node ? node.t : 'Documents';
-  $('#docSub').textContent = node
-    ? ['Documents', ...docPath.slice(0, -1).map(n => n.t)].join(' › ') + ' · ' + docCount(node)
-    : DOCS_INTRO;
-  $('#docRows').innerHTML = items.map((n, i) => `
+// o: page, tree, title, intro, noun [one, many], colour (when folders don't set their own c),
+//    and the ids of the title, intro text and rows elements.
+function makeBrowser(o) {
+  const b = { path: [] };
+  const count = n => { const x = countDocs(n); return x + ' ' + o.noun[x === 1 ? 0 : 1]; };
+  const top = () => b.path[b.path.length - 1];
+
+  b.syncHeader = () => {
+    if (currentPage !== o.page) return;
+    $('#hdrTitle').textContent = top() ? top().t : PAGE_TITLES[o.page];
+    $('#hdr').classList.toggle('can-back', b.path.length > 0 || !!backTarget);
+  };
+  b.render = () => {
+    const node = top();
+    const items = nuflowFirst(node ? node.k : o.tree);
+    const colour = (b.path.length && b.path[0].c) || o.colour;
+    $(o.titleEl).textContent = node ? node.t : o.title;
+    $(o.subEl).textContent = node
+      ? [o.title, ...b.path.slice(0, -1).map(n => n.t)].join(' › ') + ' · ' + count(node)
+      : o.intro;
+    $(o.rowsEl).innerHTML = items.map((n, i) => {
+      const c = n.c || colour;
+      return `
     <div class="row-item" style="--i:${i}" data-idx="${i}">
-      <div class="row-tile" style="background:${n.c || colour}">${svg(n.k ? ICON_FOLDER : ICON_FILE)}</div>
-      <div><b>${htmlEsc(n.t)}</b><small>${n.k ? (n.d ? htmlEsc(n.d) + ' · ' : '') + docCount(n) : 'PDF'}</small></div>${chev}
-    </div>`).join('');
-  $('#docRows').querySelectorAll('.row-item').forEach(el =>
-    el.addEventListener('click', () => {
-      const n = items[el.dataset.idx];
-      if (n.k) { buzz(); docPath.push(n); renderDocs(); restagger('docs'); }
-      else openViewer(n.t, `https://drive.google.com/file/d/${n.id}/preview`, colour);
-    }));
-  $('#page-docs .page-scroll').scrollTop = 0;
-  if (currentPage === 'docs') {
-    $('#hdrTitle').textContent = node ? node.t : PAGE_TITLES.docs;
-    $('#hdr').classList.toggle('can-back', docPath.length > 0);
-  }
+      <div class="row-tile${onDark(c)}" style="background:${c}">${svg(n.k ? ICON_FOLDER : n.u ? ICON_LINK : ICON_FILE)}</div>
+      <div><b>${htmlEsc(n.t)}</b><small>${n.k ? (n.d ? htmlEsc(n.d) + ' · ' : '') + count(n) : (n.x || 'PDF')}</small></div>${chev}
+    </div>`; }).join('');
+    $(o.rowsEl).querySelectorAll('.row-item').forEach(el =>
+      el.addEventListener('click', () => {
+        const n = items[el.dataset.idx];
+        if (n.k) { buzz(); b.path.push(n); b.render(); restagger(o.page); }
+        else openViewer(n.t, n.u || `https://drive.google.com/file/d/${n.id}/preview`, n.c || colour);
+      }));
+    $('#page-' + o.page + ' .page-scroll').scrollTop = 0;
+    b.syncHeader();
+  };
+  b.up = () => { b.path.pop(); b.render(); restagger(o.page); };
+  b.reset = () => { if (b.path.length) { b.path = []; b.render(); restagger(o.page); } };
+  b.render();
+  return b;
 }
-renderDocs();
+const BROWSERS = {
+  docs: makeBrowser({ page:'docs', tree:DOC_TREE, title:'Documents', intro:DOCS_INTRO, noun:['document','documents'],
+                      titleEl:'#docTitle', subEl:'#docSub', rowsEl:'#docRows' }),
+  marketing: makeBrowser({ page:'marketing', tree:MKT_TREE, title:'Marketing', intro:MKT_INTRO, noun:['file','files'],
+                           colour:'var(--pressureline)', titleEl:'#mktTitle', subEl:'#mktSub', rowsEl:'#mktRows' }),
+};
 
-// More rows (with Marketing accordion + Contact push)
+// More rows. Marketing and Contact us push their own pages (back arrow returns to More).
 $('#moreRows').innerHTML = MORE.map((m,i) => `
-  <div>
-    <div class="row-item${m.soon ? ' is-soon' : ''}" data-idx="${i}"${m.soon ? ' aria-disabled="true"' : ''}>
-      <div class="row-tile" style="background:${m.c}">${svg(m.i)}</div>
-      <div><b>${m.t}</b><small>${m.d}</small></div>${m.soon ? '<span class="soon-pill">Soon</span>' : chev}
-    </div>
-    ${m.sub ? `<div class="sub" id="sub-${m.sub}">` + MKT.map((k,j) => `
-      <div class="row-item" data-mkt="${j}">
-        <div class="row-tile" style="background:${k.c}">${svg(k.i)}</div>
-        <div><b>${k.t}</b><small>${k.d}</small></div>${chev}
-      </div>`).join('') + `</div>` : ''}
+  <div class="row-item${m.soon ? ' is-soon' : ''}" data-idx="${i}"${m.soon ? ' aria-disabled="true"' : ''}>
+    <div class="row-tile${onDark(m.c)}" style="background:${m.c}">${svg(m.i)}</div>
+    <div><b>${m.t}</b><small>${m.d}</small></div>${m.soon ? '<span class="soon-pill">Soon</span>' : chev}
   </div>`).join('');
 
-$('#moreRows').querySelectorAll('.row-item[data-idx]').forEach(el => {
+$('#moreRows').querySelectorAll('.row-item').forEach(el => {
   el.addEventListener('click', () => {
     const m = MORE[el.dataset.idx];
     if (m.soon) return; // not available yet
-    if (m.sub) { buzz(); $('#sub-' + m.sub).classList.toggle('open'); }
-    else if (m.page) showPage(m.page, { back:'more', tab:'more' });
+    if (m.page) {
+      if (BROWSERS[m.page]) BROWSERS[m.page].reset();   // Marketing always opens at its top level
+      showPage(m.page, { back:'more', tab:'more' });
+    }
     else openViewer(m.t, m.u, m.c);
   });
 });
@@ -1346,9 +1576,6 @@ $('#contactRows').insertAdjacentHTML('beforeend', CONTACTS.map(c => `
       <a class="cbtn mail" href="mailto:${c.e}">${ICON_MAIL} Email</a>
     </div>
   </div>`).join(''));
-
-$('#moreRows').querySelectorAll('[data-mkt]').forEach(el =>
-  el.addEventListener('click', e => { e.stopPropagation(); const k = MKT[el.dataset.mkt]; openViewer(k.t, k.u, k.c); }));
 
 /* ============================================================
    EMBEDS — home feed & community (skeleton + slow-load note)
@@ -1393,39 +1620,47 @@ function wireFrame(frame, skel, note, slowMs = 6000) {
   return { arm, reload, isReady: () => frame.classList.contains('ready') };
 }
 
-// Swap the slug below for whichever Circle space/category should headline the
-// Community tab. /c/<slug>?iframe=true is the confirmed chrome-free pattern —
-// /feed needs a logged-in member to resolve to anything, so without a session
-// it was falling back to the full site shell.
-const COMM_URL = 'https://community.nuflow.net/c/community-feed?iframe=true';
-let commLoaded = false;
+// The Community Hub (community.nuflow.net) opens inside the app on its own page, pushed from
+// the Community tab or from a post on Home. It shows the member's own view of the Hub, so they
+// need to be signed in to the Hub in this browser (see CLAUDE.md, "Community tab").
+// FEED_URL is the general feed across every space. Space pages use /c/<slug>?iframe=true,
+// which hides the Hub's own menus.
+const FEED_URL = 'https://community.nuflow.net/feed';
+let hubUrl = '';
 const commIO = wireFrame($('#commFrame'), $('#commSkel'), $('#commNote'));
 
-// Loads the Community frame. Pass a url to deep-link straight to a specific
-// post/space; call with no argument for the default updates space.
-function loadCommunity(url){
-  const target = url || COMM_URL;
+// back = the page the header arrow returns to. The frame only reloads when the address changes.
+function openHub(url, back) {
   const frame = $('#commFrame');
-  if (!commLoaded || (url && frame.getAttribute('data-src') !== target)){
-    commLoaded = true;
+  if (hubUrl !== url) {
+    hubUrl = url;
     frame.classList.remove('ready');
     $('#commSkel').classList.remove('hide');
-    frame.setAttribute('data-src', target);
+    frame.setAttribute('data-src', url);
     commIO.arm();
-    frame.src = target;
+    frame.src = url;
   }
+  showPage('hub', { back, tab:'community' });
 }
+$('#hubOpen').addEventListener('click', () => openHub(FEED_URL, 'community'));
+document.querySelectorAll('[data-hub]').forEach(el =>
+  el.addEventListener('click', () => openHub(el.dataset.hub, 'community')));
+$('#commExt').addEventListener('click', () => openExternal((hubUrl || FEED_URL).replace('?iframe=true', '')));
 
-/* ---- Latest posts (Home) ----
-   Live list read from posts.json, which a scheduled GitHub Action refreshes
-   from Circle every 30 minutes (see .github/workflows/deploy.yml). It holds
-   titles, dates and links only; tapping a row deep-links the Community tab
-   to that post, which still needs a community login to read. */
+/* ---- Latest posts and events (Home + Community tab) ----
+   Read from posts.json, which a scheduled GitHub Action rebuilds from Circle every
+   30 minutes (see .github/workflows/deploy.yml). It holds titles, dates and links
+   only; tapping a row opens it in the Community Hub, which still needs a community
+   login to read. */
 const SPACE_STYLE = {
   'updates':        { c:'var(--blueliner)', av:'📣' },
   'community-feed': { c:'var(--nugreen)',   av:'🌏' },
 };
-let POSTS = [];
+let POSTS = [];                                          // Home: latest across both spaces
+let COMM = { updates: [], community: [], events: [] };   // Community tab
+let postsUpdated = null;   // when posts.json was built
+let postsFetchedAt = 0;    // when this phone last read it (0 = not yet)
+let postsLoading = null;
 
 const esc = t => String(t).replace(/[&<>"']/g, ch =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -1441,69 +1676,141 @@ function timeAgo(iso){
   return new Date(iso).toLocaleDateString('en-AU', { day:'numeric', month:'short' });
 }
 
-async function loadPosts(){
-  try {
-    const res = await fetch('posts.json', { cache:'no-store' });
-    if (!res.ok) throw new Error(res.status);
-    const data = await res.json();
-    POSTS = (data.posts || []).map(p => {
-      const st = SPACE_STYLE[p.space_slug] || { c:'var(--nublue)', av:'NU' };
-      return {
-        t: p.title, s: p.space, when: timeAgo(p.published_at),
-        av: st.av, c: st.c,
-        fresh: (Date.now() - new Date(p.published_at)) < 48 * 3600e3,
-        // Full post page, not ?iframe=true: on a post URL that flag embeds
-        // only the comment box, without the post itself.
-        u: p.url
+const toPost = p => {
+  const st = SPACE_STYLE[p.space_slug] || { c:'var(--nublue)', av:'NU' };
+  return {
+    t: p.title, s: p.space, when: timeAgo(p.published_at),
+    av: st.av, c: st.c,
+    fresh: (Date.now() - new Date(p.published_at)) < 48 * 3600e3,
+    // Full post page, not ?iframe=true: on a post URL that flag embeds
+    // only the comment box, without the post itself.
+    u: p.url
+  };
+};
+const toEvent = e => ({ t: e.title, u: e.url, start: new Date(e.starts_at), end: new Date(e.ends_at || e.starts_at) });
+
+// Reads posts.json. If it can't be read, whatever was loaded before is kept.
+function loadPosts(){
+  if (postsLoading) return postsLoading;
+  postsLoading = (async () => {
+    try {
+      const res = await fetch('posts.json', { cache:'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      const all = data.posts || [];
+      const bySpace = slug => all.filter(p => p.space_slug === slug);   // for a posts.json saved before the per-space lists
+      POSTS = all.map(toPost);
+      COMM = {
+        updates:   (data.updates   || bySpace('updates')).map(toPost),
+        community: (data.community || bySpace('community-feed')).map(toPost),
+        // Only events that haven't finished yet, soonest first
+        events: (data.events || []).map(toEvent)
+          .filter(e => !isNaN(e.start) && e.end >= Date.now())
+          .sort((a, b) => a.start - b.start),
       };
-    });
-  } catch (e) {
-    POSTS = [];
-  }
+      postsUpdated = data.updated || null;
+      postsFetchedAt = Date.now();
+    } catch (e) { /* keep what we had */ }
+    postsLoading = null;
+  })();
+  return postsLoading;
 }
 
+const postSkel = n => Array.from({length:n}).map(() => `
+  <div class="post-skel">
+    <div class="sk-av shimmer"></div>
+    <div style="flex:1"><div class="sk-ln shimmer" style="width:72%"></div><div class="sk-ln shimmer" style="width:34%;margin-top:7px;height:9px"></div></div>
+  </div>`).join('');
+
+const postRow = (p, i, withSpace) => `
+  <div class="post-row enter" style="--i:${i}" data-i="${i}">
+    <div class="post-av${onDark(p.c)}" style="background:${p.c}">${p.av}</div>
+    <div class="post-body">
+      <div class="post-title">${p.fresh ? '<span class="post-new"></span>' : ''}<span class="tt">${esc(p.t)}</span></div>
+      <div class="post-meta">${withSpace ? esc(p.s) + ' · ' : ''}${p.when}</div>
+    </div>${chev}
+  </div>`;
+
+// "Thu 12 Jun · 9:00 am" for a one-day event, "12 Jun – 15 Jun" for a longer one (year added when it isn't this year)
+function eventWhen(e){
+  const dm = { day:'numeric', month:'short' };
+  const yr = d => d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear();
+  if (e.start.toDateString() === e.end.toDateString())
+    return e.start.toLocaleDateString('en-AU', { weekday:'short', ...dm }) + yr(e.start) + ' · ' +
+           e.start.toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' });
+  return e.start.toLocaleDateString('en-AU', dm) + ' – ' + e.end.toLocaleDateString('en-AU', dm) + yr(e.end);
+}
+const eventRow = (e, i) => `
+  <div class="post-row enter" style="--i:${i}" data-i="${i}">
+    <div class="post-av date on-dark" style="background:var(--nublue)"><b>${e.start.getDate()}</b><small>${MONTHS[e.start.getMonth()]}</small></div>
+    <div class="post-body">
+      <div class="post-title"><span class="tt">${esc(e.t)}</span></div>
+      <div class="post-meta">${eventWhen(e)}</div>
+    </div>${chev}
+  </div>`;
+
+// Fills a list with rows; tapping one opens it in the Community Hub (back = where the arrow returns to).
+function paintRows(list, rows, items, back, emptyText){
+  if (!rows.length){
+    list.innerHTML = `<div class="post-row none"><div class="post-body"><div class="post-meta">${emptyText}</div></div></div>`;
+    return;
+  }
+  list.innerHTML = rows.join('');
+  list.querySelectorAll('.post-row').forEach(el =>
+    el.addEventListener('click', () => openHub(items[el.dataset.i].u, back)));
+}
+
+// Home: latest five across head office updates and the community feed
 let postsRendered = false;
 function renderPosts(shimmer = true){
   const list = $('#postList');
   const paint = () => {
+    postsRendered = true;
     if (!POSTS.length){
       list.innerHTML = `
         <div class="post-row enter" style="--i:0" id="postsEmpty">
-          <div class="post-av" style="background:var(--nublue)">NU</div>
+          <div class="post-av on-dark" style="background:var(--nublue)">NU</div>
           <div class="post-body">
             <div class="post-title"><span class="tt">Latest updates unavailable</span></div>
             <div class="post-meta">Tap to open the community</div>
           </div>${chev}
         </div>`;
-      $('#postsEmpty').addEventListener('click', () => { buzz(); loadCommunity(); showPage('community'); });
-      postsRendered = true;
+      $('#postsEmpty').addEventListener('click', () => showPage('community'));
       return;
     }
-    list.innerHTML = POSTS.map((p,i) => `
-      <div class="post-row enter" style="--i:${i}" data-post="${i}">
-        <div class="post-av" style="background:${p.c}">${p.av}</div>
-        <div class="post-body">
-          <div class="post-title">${p.fresh ? '<span class="post-new"></span>' : ''}<span class="tt">${esc(p.t)}</span></div>
-          <div class="post-meta">${esc(p.s)} · ${p.when}</div>
-        </div>${chev}
-      </div>`).join('');
-    list.querySelectorAll('.post-row').forEach(el =>
-      el.addEventListener('click', () => {
-        buzz();
-        const p = POSTS[el.dataset.post];
-        loadCommunity(p.u); // deep-link the Community frame to this post
-        showPage('community', { back:'home' });
-      }));
-    postsRendered = true;
+    paintRows(list, POSTS.map((p, i) => postRow(p, i, true)), POSTS, 'home');
   };
   if (!shimmer){ loadPosts().then(paint); return; }
-  list.innerHTML = Array.from({length:3}).map(() => `
-    <div class="post-skel">
-      <div class="sk-av shimmer"></div>
-      <div style="flex:1"><div class="sk-ln shimmer" style="width:72%"></div><div class="sk-ln shimmer" style="width:34%;margin-top:7px;height:9px"></div></div>
-    </div>`).join('');
+  list.innerHTML = postSkel(3);
   const minShimmer = new Promise(r => setTimeout(r, 450));
   Promise.all([loadPosts(), minShimmer]).then(paint);
+}
+
+// Community tab: head office updates, the community feed and upcoming events. It shows what's
+// already loaded straight away and re-reads posts.json if that copy is over 5 minutes old.
+const COMM_ROWS = 4;
+function paintCommunity(){
+  const u = COMM.updates.slice(0, COMM_ROWS), f = COMM.community.slice(0, COMM_ROWS), ev = COMM.events.slice(0, COMM_ROWS);
+  const none = t => postsFetchedAt ? t : "Couldn't load this just now — check your signal";
+  paintRows($('#commUpdates'), u.map((p, i) => postRow(p, i, false)), u, 'community', none('No head office updates to show right now'));
+  paintRows($('#commFeed'),    f.map((p, i) => postRow(p, i, false)), f, 'community', none('No community posts to show right now'));
+  paintRows($('#commEvents'),  ev.map(eventRow), ev, 'community', none('No upcoming events listed'));
+  const ago = postsUpdated ? timeAgo(postsUpdated) : '';
+  $('#commStamp').textContent = (ago ? 'Updated ' + (/^\d/.test(ago) ? ago : ago.toLowerCase()) + ' · ' : '') +
+    'Posts and events open in the Community Hub';
+}
+function renderCommunity(){
+  if (!postsFetchedAt){
+    ['#commUpdates', '#commFeed', '#commEvents'].forEach(id => { $(id).innerHTML = postSkel(2); });
+    const minShimmer = new Promise(r => setTimeout(r, 450));
+    Promise.all([loadPosts(), minShimmer]).then(paintCommunity);
+    return;
+  }
+  paintCommunity();
+  if (Date.now() - postsFetchedAt > 5 * 60e3){
+    const before = postsUpdated;
+    loadPosts().then(() => { if (postsUpdated !== before) paintCommunity(); });
+  }
 }
 
 $('#postsRefresh').addEventListener('click', function(){
@@ -1511,7 +1818,7 @@ $('#postsRefresh').addEventListener('click', function(){
   renderPosts(true);
   setTimeout(() => this.classList.remove('spin'), 1200);
 });
-$('#viewAll').addEventListener('click', () => { buzz(); loadCommunity(COMM_URL); showPage('community'); });
+$('#viewAll').addEventListener('click', () => showPage('community'));
 
 document.querySelectorAll('[data-ext]').forEach(el =>
   el.addEventListener('click', e => { e.stopPropagation(); openExternal(el.dataset.ext); }));
@@ -1565,6 +1872,36 @@ $('#viewerClose').addEventListener('click', () => {
 });
 $('#vExternal').addEventListener('click', () => openExternal(vUrl));
 $('#vNoteBtn').addEventListener('click', () => openExternal(vUrl));
+
+/* ============================================================
+   APPEARANCE — dark / light / auto (More tab)
+   The choice is saved on the phone as nf_theme. The script in <head> applies it
+   before the first paint, and the tool pages read the same setting.
+   ============================================================ */
+const THEME_KEY = 'nf_theme';
+const themeMQ = window.matchMedia('(prefers-color-scheme: light)');
+const themePref = () => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { return 'dark'; } };
+function applyTheme() {
+  const pref = themePref();
+  const light = pref === 'light' || (pref === 'auto' && themeMQ.matches);
+  document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+  $('#themeColor').setAttribute('content', light ? '#0A113A' : '#060914');   // the header is navy in light mode
+  document.querySelectorAll('#themeSeg button').forEach(b => {
+    const on = b.dataset.themeOpt === pref;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  });
+}
+document.querySelectorAll('#themeSeg button').forEach(b =>
+  b.addEventListener('click', () => {
+    buzz();
+    try { localStorage.setItem(THEME_KEY, b.dataset.themeOpt); } catch (e) {}
+    applyTheme();
+  }));
+// Auto: follow the phone when it switches between light and dark
+if (themeMQ.addEventListener) themeMQ.addEventListener('change', applyTheme);
+else if (themeMQ.addListener) themeMQ.addListener(applyTheme);
+applyTheme();
 
 
 </script>

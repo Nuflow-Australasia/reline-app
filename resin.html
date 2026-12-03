@@ -4,6 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0A113A">
+<script>
+/* Follows the app's light / dark choice (More → Appearance, saved on the phone as nf_theme) */
+(function(){
+  function apply(){
+    var p = 'dark';
+    try { p = localStorage.getItem('nf_theme') || 'dark'; } catch (e) {}
+    var light = p === 'light' || (p === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+  }
+  apply();
+  window.addEventListener('storage', apply);
+  if (window.matchMedia) {
+    var mq = matchMedia('(prefers-color-scheme: light)');
+    if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply);
+  }
+})();
+</script>
 <title>Resin Usage Calculator — Nuflow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -233,6 +250,57 @@ footer .flow-line{margin:10px auto 0;width:40px;height:2px}
 .split-key b{font-family:var(--display)}
 .qs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .qs .chip{padding:7px 10px;font-size:12px;min-width:0}
+
+/* ============================================================
+   LIGHT THEME — follows the app's Appearance setting.
+   The hero and result cards stay navy, as in the app. Bright text colours that are
+   made for a dark background get a darker twin here (--accent, --ok, --warn, ...).
+   ============================================================ */
+:root[data-theme="light"]{
+  --surface-1:#FFFFFF; --surface-2:rgba(10,17,58,.06);
+  --stroke:rgba(10,17,58,.10); --stroke-2:rgba(10,17,58,.18);
+  --text-hi:#0A113A; --text-mid:rgba(10,17,58,.72); --text-low:rgba(10,17,58,.58);
+  --ok:#2B7A1F; --bad:#C2332E; --warn:#A65900;
+  --accent:#0A769D; --violet:#6B2FD6; --gold:#8A6200; --plum:#802673;
+  --tint:rgba(10,17,58,.04);
+  background:#EEF1F6;
+}
+:root[data-theme="light"] .hero,
+:root[data-theme="light"] .result{
+  --surface-1:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.08);
+  --stroke:rgba(255,255,255,.09); --stroke-2:rgba(255,255,255,.16);
+  --text-hi:#F4F6F8; --text-mid:rgba(236,237,237,.72); --text-low:rgba(236,237,237,.45);
+  --ok:#8ed07c; --bad:#ff8a86; --warn:#FFB25B;
+  --accent:var(--blueliner); --violet:#c7a6ff; --gold:#FFD166; --plum:var(--nucoat);
+  --tint:rgba(255,255,255,.06);
+  color:var(--text-hi);
+  box-shadow:0 14px 30px rgba(10,17,58,.20);
+}
+:root[data-theme="light"] body{background:#EEF1F6}
+:root[data-theme="light"] body::before{
+  background:
+    radial-gradient(120% 50% at 85% -10%, rgba(77,200,237,.12), transparent 55%),
+    radial-gradient(110% 45% at 0% 105%, rgba(88,163,69,.08), transparent 55%),
+    #EEF1F6;
+}
+:root[data-theme="light"] .card{box-shadow:0 8px 22px rgba(10,17,58,.08)}
+:root[data-theme="light"] select option{background:#fff}
+/* :where() keeps these as weak as the rules they replace, so "selected" styles still win */
+:where(:root[data-theme="light"]) .chip,
+:where(:root[data-theme="light"]) .seg,
+:where(:root[data-theme="light"]) .toggle-row{background:var(--tint)}
+:root[data-theme="light"] .toggle input:not(:checked) + .knob{background:rgba(10,17,58,.22)}
+:where(:root[data-theme="light"]) thead th{background:var(--tint)}
+:where(:root[data-theme="light"]) tr.clickable:active{background:var(--tint)}
+:root[data-theme="light"] .eyebrow{color:var(--accent)}
+:root[data-theme="light"] .hint-line strong{color:var(--accent)}
+:root[data-theme="light"] .seg button.on{color:var(--accent)}
+:root[data-theme="light"] .badge{color:var(--accent)}
+:root[data-theme="light"] .metric.hero-m .metric-label{color:var(--accent)}
+:root[data-theme="light"] .metric.hero-m .metric-value{color:var(--accent)}
+:root[data-theme="light"] .c-blue{color:var(--accent)}
+:root[data-theme="light"] .note b{color:var(--accent)}
+:root[data-theme="light"] tr.active td:first-child{color:var(--accent)}
 </style>
 </head>
 <body>

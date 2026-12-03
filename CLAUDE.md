@@ -70,7 +70,7 @@ pulls it either). Edit tools here.
 ## Release checklist (every change that ships)
 
 1. **Bump the cache version** in `sw.js`: `const CACHE = 'nuflow-tech-vN'`
-   (currently `v15`). Without this, installed phones keep serving old files.
+   (currently `v16`). Without this, installed phones keep serving old files.
 2. If a tool is added, renamed or removed, update **both**:
    - the `TOOLS` array in `index.html`
    - the `SHELL` list in `sw.js` (so it's saved for offline use)
@@ -102,7 +102,9 @@ three together.
   that do the tools work offline.
 
 ### Navigation
-Five tabs: Home, Tools, Docs, Community, More.
+Five tabs: Home, Tools, Docs, Community, More. Three more pages are pushed on top of a
+tab with a header back arrow: Contact us and Marketing (from More) and the Community Hub
+page `hub` (from Home or Community).
 
 ### Tools tab
 - `TOOLS` array entries: `t` title, `d` description, `c` colour (CSS var),
@@ -110,6 +112,8 @@ Five tabs: Home, Tools, Docs, Community, More.
 - Tools open in the in-app viewer (iframe). Because they're same-origin, the service
   worker caches them and they **work fully offline**. This matters: techs use them on
   sites with poor or no signal.
+- Each tool has a small `<head>` script that reads `nf_theme` and a `LIGHT THEME` block at
+  the end of its stylesheet, so the tools follow the app's Appearance setting (see Design).
 
 ### Offline (`sw.js`)
 - On install, saves the app shell + all tool pages + external fonts and the IMPREG logo.
@@ -121,25 +125,38 @@ Five tabs: Home, Tools, Docs, Community, More.
   re-downloads the shell and tools so offline copies stay current.
 - Header pill shows `Online` or `Offline · tools ready` (live, via online/offline events).
 
+### `posts.json` (Home and Community tabs)
+- Built every 30 min by the Action. `scripts/fetch-posts.mjs` reads three Circle spaces:
+  Updates (`2038147`), Community Feed (`2039046`) and Events (`2038148`).
+- Shape: `{updated, ok, posts, updates, community, events}`. `updates` and `community`
+  hold the latest 5 posts per space, `posts` is the latest 5 across both (Home), and
+  `events` is the next 6 events that haven't finished yet, soonest first.
+- **Only** these fields may be written. Posts: `title`, `url`, `space`, `space_slug`,
+  `published_at`. Events: `title`, `url`, `space`, `space_slug`, `starts_at`, `ends_at`.
+  Never post bodies, author or host names, emails or event locations. Never add
+  head-office-only spaces (the "HEAD OFFICE ONLY" space group): their titles would
+  become public.
+- The app still reads an old-shape file (only `posts`) by splitting it on `space_slug`.
+
 ### Home tab: "From the community"
-- Reads `posts.json` (built every 30 min by the Action).
-- `scripts/fetch-posts.mjs` fetches from Circle spaces
-  `SPACE_IDS = [2038147 /* Updates */, 2039046 /* Community Feed */]`, merges, keeps
-  the latest 5.
-- **Only** `title`, `url`, `space`, `space_slug`, `published_at` may be written.
-  Never post bodies, author names or emails. Never add head-office-only spaces
-  (their titles would become public).
-- Tapping a post opens the **full post URL without `?iframe=true`** in the Community
-  tab, with a back arrow to Home. (On a post URL, `?iframe=true` embeds only the
+- Shows `posts` from `posts.json`. "View all" goes to the Community tab.
+- Tapping a post opens the **full post URL without `?iframe=true`** in the Community Hub
+  page, with a back arrow to Home. (On a post URL, `?iframe=true` embeds only the
   comment box.)
 - If `posts.json` is empty or missing, Home shows "Latest updates unavailable".
 
 ### Community tab
-- Embeds `https://community.nuflow.net/c/community-feed?iframe=true` (`COMM_URL`).
-- Community Feed is a **private** Circle space. It works because the app and
-  community share the `nuflow.net` domain, so the Circle login cookie is first-party.
+- A native overview built from `posts.json`: "Head office updates", "Community feed" and
+  "Upcoming events", up to 4 rows each (`COMM_ROWS`), each with a "View all" link to that
+  space (`/c/<slug>?iframe=true`). It re-reads `posts.json` when opened if the copy is
+  more than 5 minutes old. The lists work offline once loaded, but opening a post needs signal.
+- The "Open the full feed" button loads `FEED_URL` (`https://community.nuflow.net/feed`,
+  the general feed across every space) in the Community Hub page (`page-hub`, the
+  `#commFrame` iframe). `openHub(url, back)` is the one way into that page.
+- The hub spaces are **private**. Embedding works because the app and community share
+  the `nuflow.net` domain, so the Circle login cookie is first-party.
   Don't move the app off a `nuflow.net` subdomain.
-- Tapping the Community tab, or "View all" on Home, always resets to the feed.
+- Tapping the Community tab always returns to the overview.
 
 ### Docs tab
 - Mirrors James's shared Google Drive folder **DOCUMENTS**
@@ -151,6 +168,11 @@ Five tabs: Home, Tools, Docs, Community, More.
   and files have `id` (the Google Drive file ID). Top-level folders also set `c` (colour)
   and `d` (description). `.pdf` is dropped from titles, and items are sorted with
   folders first, then by name.
+- **Nuflow folders come first.** Any folder whose name starts with "Nuflow" is listed
+  above the others (`nuflowFirst`, applied when a list is drawn, so the arrays can stay
+  alphabetical). It applies to folders only, not to files.
+- Docs and Marketing share one folder browser, `makeBrowser()`. The two instances live in
+  `BROWSERS` (`docs` and `marketing`).
 - Files open in the in-app viewer as `https://drive.google.com/file/d/<id>/preview`.
   Drive allows that URL inside an iframe; `/view` doesn't. The files must stay shared
   as "anyone with the link can view".
@@ -169,6 +191,16 @@ Five tabs: Home, Tools, Docs, Community, More.
 ### More tab
 - "Learn" (Circle courses) is **greyed out on purpose** with `soon:true`. Leave it
   disabled until James says to switch it on (then remove `soon:true`).
+- Marketing: a folder browser like Docs, on its own page. It mirrors the Google Drive
+  **Marketing** folder (`https://drive.google.com/drive/folders/1kEBn_jz8zMOmafVXY0w-rTc2GV0BfTkK`:
+  Booklets, Branding Guidelines, Brochures, Promotional Material, Pull Up Banners) through
+  the `MKT_TREE` array. Same rules as `DOC_TREE`: it doesn't update by itself and the files
+  must stay shared as "anyone with the link can view". Extra keys: `x` is the small label
+  under a title (files of 10 MB or more show their size, e.g. `'PDF · 78 MB'`), and `u` is
+  a plain link instead of a Drive file (used for "Logos, imagery & templates" on the
+  Community Hub). Some Drive items are shortcuts: use the **target** file's ID, not the
+  shortcut's.
+- Appearance: Dark, Light or Auto (Auto follows the phone's setting). See Design.
 - Contact us: a "Head office" card (office line + admin@), then the team from the
   `CONTACTS` array in `index.html` (`n` name, `r` role, `e` email, `p` phone). Edit
   that array to update staff details. Responsibilities are left out on purpose.
@@ -177,7 +209,19 @@ Five tabs: Home, Tools, Docs, Community, More.
 
 ## Design
 
-- Dark-first glassmorphism UI, Montserrat.
+- Dark-first glassmorphism UI, Montserrat, with a light theme as an option.
+- **Light / dark:** the choice is saved on the phone as `nf_theme` (`dark`, `light` or
+  `auto`; dark when unset). A script at the top of `<head>` sets `data-theme` on `<html>`
+  before the first paint, and light colours live in the `:root[data-theme="light"]` block
+  at the end of each stylesheet. The dark look is the base, so only add overrides there.
+- The splash, sign-in, header, hero cards, page intros, viewer header and the tools'
+  result cards **stay navy in both themes**. The embedded logo has white lettering, so it
+  must always sit on navy.
+- For coloured text, use `var(--accent)` (and `--ok`, `--warn`, `--bad` in the tools)
+  rather than a bright product colour. These have darker twins in the light theme, so
+  the text stays readable on white.
+- Icons on coloured tiles are navy. Tiles in a dark colour (`DARK_TILES`: navy, pine,
+  HTAR) get white icons.
 - Colour tokens in `:root`, including:
   `--blueliner #4DC8ED`, `--nugreen #58A345`, `--pressureline #F7941D`,
   `--redline #F0534E`, plus `--nuvline` and `--nublue`.
@@ -201,6 +245,8 @@ Five tabs: Home, Tools, Docs, Community, More.
   - every tool opens in the viewer
   - with the network switched **off** after first load, the tools still open and
     the pill shows offline
+  - the app and each tool in **both** themes (set `nf_theme` to `light` or `dark` in
+    localStorage)
   - no console errors
 
 ---
