@@ -52,7 +52,7 @@ The site, the repo (if public) and `posts.json` can all be read by anyone.
 | Path | What it is |
 |---|---|
 | `index.html` | The whole app shell: inline CSS, inline JS, logos embedded as base64 |
-| `manifest.webmanifest`, `icons/` | Home-screen install (name "Nuflow Reline App", short name "Nuflow Reline") |
+| `manifest.webmanifest`, `icons/` | Home-screen install. The installed name is "Nuflow Reline App" everywhere: manifest `name` and `short_name`, and in `index.html` the `<title>`, `apple-mobile-web-app-title` (iPhone) and `application-name`. Keep them in step |
 | `sw.js` | Service worker: offline support |
 | `resin.html` | Resin usage |
 | `cure.html` | Resin work & cure times |
@@ -73,7 +73,7 @@ pulls it either). Edit tools here.
 ## Release checklist (every change that ships)
 
 1. **Bump the cache version** in `sw.js`: `const CACHE = 'nuflow-tech-vN'`
-   (currently `v17`). Without this, installed phones keep serving old files.
+   (currently `v18`). Without this, installed phones keep serving old files.
 2. If a tool is added, renamed or removed, update **both**:
    - the `TOOLS` array in `index.html`
    - the `SHELL` list in `sw.js` (so it's saved for offline use)
