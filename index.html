@@ -600,6 +600,7 @@ nav{
 @media (prefers-reduced-motion: reduce){
   *{animation:none!important;transition:none!important}
   .stagger>*{opacity:1;transform:none}
+  .post-row.enter{opacity:1;transform:none}   /* else the post lists stay invisible */
   .wordmark{opacity:1;transform:none}
   .flowline{width:150px}
   .tagline,.splash-foot{opacity:1}
@@ -1270,10 +1271,10 @@ const DOC_TREE = [
 
 const MORE = [
   {t:'Online shop', d:'Order products & consumables', c:'var(--blueliner)',
-   u:'https://shop.nuflow.net/', key:'shop',
+   u:'https://nuhub.nuflow.net/', key:'shop',
    i:'<circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 7H6"/>'},
   {t:'IQ', d:'Job QA and warranty submission', c:'var(--nucoat)',
-   u:'https://shop.nuflow.net/qa', key:'iq',
+   u:'https://nuhub.nuflow.net/qa', key:'iq',
    i:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>'},
   {t:'Learn', d:'Coming soon', c:'var(--nugreen)', soon:true, // remove soon:true to switch Learn on
    u:'https://community.nuflow.net/courses?iframe=true', key:'courses',
@@ -1833,7 +1834,7 @@ const vIO = wireFrame($('#vFrame'), $('#vSkel'), $('#vNote'));
 // header). These open in the phone's browser instead of the in-app viewer.
 // To bring one back in-app, the site must allow framing from app.nuflow.net,
 // then remove it from this list.
-const NO_FRAME_HOSTS = ['shop.nuflow.net'];
+const NO_FRAME_HOSTS = ['nuhub.nuflow.net'];
 
 function openViewer(title, url, colour) {
   try {

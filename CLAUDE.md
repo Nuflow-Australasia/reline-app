@@ -70,7 +70,7 @@ pulls it either). Edit tools here.
 ## Release checklist (every change that ships)
 
 1. **Bump the cache version** in `sw.js`: `const CACHE = 'nuflow-tech-vN'`
-   (currently `v16`). Without this, installed phones keep serving old files.
+   (currently `v17`). Without this, installed phones keep serving old files.
 2. If a tool is added, renamed or removed, update **both**:
    - the `TOOLS` array in `index.html`
    - the `SHELL` list in `sw.js` (so it's saved for offline use)
@@ -182,9 +182,13 @@ page `hub` (from Home or Community).
 - Tapping the Docs tab returns to the top level. The header back arrow goes up one folder.
 
 ### Docs and shop links
-- `shop.nuflow.net` blocks being shown in an iframe. It's listed in
-  `NO_FRAME_HOSTS` in `index.html`, so those links open in the phone's browser.
-- To bring the shop in-app, the shop would need the header
+- The Online shop and IQ live on Nuhub: `https://nuhub.nuflow.net/` and
+  `https://nuhub.nuflow.net/qa` (the `MORE` array). They moved there from
+  `shop.nuflow.net` in Dec 2026.
+- `nuhub.nuflow.net` is listed in `NO_FRAME_HOSTS` in `index.html`, so those links
+  open in the phone's browser. (The old `shop.nuflow.net` blocked iframes, and Nuhub
+  is assumed to as well until it's tested.)
+- To bring the shop in-app, Nuhub would need the header
   `Content-Security-Policy: frame-ancestors 'self' https://app.nuflow.net`,
   then remove it from `NO_FRAME_HOSTS`.
 
