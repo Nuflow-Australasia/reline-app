@@ -1,4 +1,4 @@
-# Nuflow Reline App v1.0
+# Nuflow Reline App v2.0
 
 Live at: https://app.nuflow.net
 
@@ -16,5 +16,5 @@ automatically, and again every 30 minutes to refresh the Home and Community tabs
 Every time you ship a change, bump `CACHE` in `sw.js` (e.g. `v11` → `v12`), or
 installed phones keep showing the old version.
 
-See `CLAUDE.md` for the full project notes. This file, `CLAUDE.md` and `home` are
-not published to the live site.
+See `CLAUDE.md` for the full project notes. This file and `CLAUDE.md` are not
+published to the live site.

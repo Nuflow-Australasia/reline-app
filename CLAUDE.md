@@ -1,7 +1,9 @@
 # Nuflow Reline App — project brief for Claude Code
 
-This repo is the **Nuflow Reline App v1.0**, a mobile web app (PWA) for Nuflow reline
+This repo is the **Nuflow Reline App v2.0**, a mobile web app (PWA) for Nuflow reline
 technicians and franchise partners. It is live at **https://app.nuflow.net**.
+It is a live, published app, not a prototype: treat every change as going out to
+members. Published versions start at **v2.0** (the v1.0 label was pre-launch).
 The owner is James (Nuflow Australasia). He reviews changes and approves pushes, so
 explain what you changed and why in plain language, not just code.
 
@@ -18,7 +20,9 @@ Use Australian English in all user-facing text.
 - `.github/workflows/deploy.yml` runs on every push to `main`, every 30 minutes on a
   schedule, and on demand ("Run workflow"). It:
   1. copies the repo into `_site/` (excluding `.git`, `.github`, `scripts`, and the
-     internal files `README.md`, `CLAUDE.md` and `home` so they aren't public on the site)
+     internal files `README.md` and `CLAUDE.md` so they aren't public on the site. It
+     also still skips `home`, the pre-launch design mock-up deleted in Dec 2026, in
+     case it's ever restored from git history)
   2. runs `scripts/fetch-posts.mjs` to write `_site/posts.json`
   3. uploads `_site/` and deploys it to Pages in a separate `deploy` job. Keep the jobs
      separate: when they were one job, deploy-pages sometimes failed with "No artifacts
@@ -58,7 +62,6 @@ The site, the repo (if public) and `posts.json` can all be read by anyone.
 | `redline.html` | Redline calculator. **Removed from the app on purpose**; may still exist in the repo. Don't re-add it unless James asks |
 | `scripts/fetch-posts.mjs` | Build-time script that pulls latest Circle posts into `posts.json` |
 | `.github/workflows/deploy.yml` | Deploy + scheduled refresh |
-| `home` | A single HTML file (no extension), titled "Nuflow Technician — Design Prototype". Not deployed. Ask James before changing or deleting |
 
 The tools were redesigned in the app's dark style and these file names are final.
 The old light versions live in James's "Light Webtools" folder and in the separate
@@ -70,16 +73,17 @@ pulls it either). Edit tools here.
 ## Release checklist (every change that ships)
 
 1. **Bump the cache version** in `sw.js`: `const CACHE = 'nuflow-tech-vN'`
-   (currently `v16`). Without this, installed phones keep serving old files.
+   (currently `v17`). Without this, installed phones keep serving old files.
 2. If a tool is added, renamed or removed, update **both**:
    - the `TOOLS` array in `index.html`
    - the `SHELL` list in `sw.js` (so it's saved for offline use)
 3. Check JS syntax and test in a phone-sized viewport (see Testing).
 4. Summarise the change for James in plain language.
 
-The version label `NUFLOW RELINE APP v1.0` appears in three places in `index.html`:
+The version label `NUFLOW RELINE APP v2.0` appears in three places in `index.html`:
 the splash screen (`.splash-foot`), the Home footer and the More footer. Change all
-three together.
+three together. v2.0 is the first published version; only change the number when
+James asks.
 
 ---
 
@@ -182,9 +186,12 @@ page `hub` (from Home or Community).
 - Tapping the Docs tab returns to the top level. The header back arrow goes up one folder.
 
 ### Docs and shop links
-- `shop.nuflow.net` blocks being shown in an iframe. It's listed in
-  `NO_FRAME_HOSTS` in `index.html`, so those links open in the phone's browser.
-- To bring the shop in-app, the shop would need the header
+- The Online shop and IQ live on Nuhub: `https://nuhub.nuflow.net/` and
+  `https://nuhub.nuflow.net/qa` (the `MORE` array).
+- `nuhub.nuflow.net` is listed in `NO_FRAME_HOSTS` in `index.html`, so those links
+  open in the phone's browser. (The old shop address blocked iframes, and Nuhub is
+  assumed to as well until it's tested.)
+- To bring the shop in-app, Nuhub would need the header
   `Content-Security-Policy: frame-ancestors 'self' https://app.nuflow.net`,
   then remove it from `NO_FRAME_HOSTS`.
 
