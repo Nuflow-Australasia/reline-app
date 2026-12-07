@@ -73,7 +73,7 @@ pulls it either). Edit tools here.
 ## Release checklist (every change that ships)
 
 1. **Bump the cache version** in `sw.js`: `const CACHE = 'nuflow-tech-vN'`
-   (currently `v18`). Without this, installed phones keep serving old files.
+   (currently `v19`). Without this, installed phones keep serving old files.
 2. If a tool is added, renamed or removed, update **both**:
    - the `TOOLS` array in `index.html`
    - the `SHELL` list in `sw.js` (so it's saved for offline use)
@@ -141,6 +141,14 @@ page `hub` (from Home or Community).
   head-office-only spaces (the "HEAD OFFICE ONLY" space group): their titles would
   become public.
 - The app still reads an old-shape file (only `posts`) by splitting it on `space_slug`.
+
+### Home tab: greeting
+- Before noon the hero says "G'day, legend." in Australia, "Kia ora, legend." in New Zealand and
+  "Hey, legend." anywhere else. After that it says "Afternoon" or "Evening" everywhere.
+- The country comes from the **phone's time zone** (`morningWord()` in `index.html`), not from the
+  Community Hub profile. This needs no worker change or location permission and works offline.
+  The Hub's Location field is hidden in Circle, and the franchise territory is free text, so neither
+  is reliable. If the time zone is unknown, the greeting falls back to G'day.
 
 ### Home tab: "From the community"
 - Shows `posts` from `posts.json`. "View all" goes to the Community tab.
