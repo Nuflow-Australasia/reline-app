@@ -1396,10 +1396,20 @@ setTimeout(launch, reduceMotion ? 1200 : 3400);
 /* ============================================================
    GREETING & DATE
    ============================================================ */
+// The morning greeting follows the phone's time zone: G'day in Australia, Kia ora in
+// New Zealand, Hey anywhere else (G'day if the phone doesn't say). It needs no sign-in data or
+// location permission and works offline. Afternoon and Evening are the same everywhere.
+function morningWord() {
+  let tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  if (/^(Pacific\/(Auckland|Chatham)|NZ|NZ-CHAT)$/.test(tz)) return 'Kia ora';
+  if (!tz || /^Australia\//.test(tz)) return "G'day";
+  return 'Hey';
+}
 (function(){
   const now = new Date();
   const h = now.getHours();
-  const word = h < 12 ? "G'day" : h < 17 ? "Afternoon" : "Evening";
+  const word = h < 12 ? morningWord() : h < 17 ? "Afternoon" : "Evening";
   $('#greeting').textContent = word + ", legend.";
   const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
   $('#dateLine').textContent = `${days[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]} · ON THE TOOLS`;
